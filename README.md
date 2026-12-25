@@ -1,182 +1,29 @@
-# AI Disaster Response System
+# Disaster message classification
 
-> **NLP-powered real-time disaster tweet classification with a Flask web interface**
+An offline educational Flask app for exploring topic labels in historical Figure Eight messages. The model cannot contact emergency services. Do not use it to route real incidents.
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-2.x-black?logo=flask)](https://flask.palletsprojects.com/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-orange?logo=scikit-learn)](https://scikit-learn.org/)
-[![SQLite](https://img.shields.io/badge/SQLite-database-lightblue?logo=sqlite)](https://sqlite.org/)
+## Run
 
----
+Activate a Python 3.12 virtual environment at the repository root.
 
-## Overview
-
-When disasters strike, thousands of messages flood social media simultaneously. Emergency response organisations face the challenge of identifying which messages are relevant and which specific category of help is needed — all in real time.
-
-This project builds an end-to-end **machine learning system** that:
-
-1. Ingests raw disaster message data through an **ETL pipeline** and stores it in a SQLite database
-2. Trains a **multi-label text classifier** (36 emergency response categories) using NLP feature engineering and a Random Forest ensemble
-3. Deploys the trained model as a **Flask web application** where responders can type a message and instantly see which categories it belongs to
-
-![Disaster Response Web App](disaster_response_webpage.PNG)
-
----
-
-## Project Structure
-
-```
-ai-disaster-response/
-│
-├── app/
-│   ├── run.py                  # Flask server entry point
-│   └── templates/
-│       ├── master.html         # Main landing page with dataset visualisations
-│       └── go.html             # Classification results page
-│
-├── data/
-│   ├── disaster_messages.csv   # Raw message dataset (~26k messages)
-│   ├── disaster_categories.csv # Category label dataset
-│   ├── process_data.py         # ETL pipeline: clean, merge, load to SQLite
-│   └── DisasterResponse.db     # Processed SQLite database (generated)
-│
-├── models/
-│   ├── train_classifier.py     # ML pipeline: TF-IDF → MultiOutput RF classifier
-│   └── classifier.pkl          # Trained model artefact (generated)
-│
-├── notebooks/
-│   ├── ETL Pipeline Preparation.ipynb   # EDA and ETL prototyping
-│   └── ML Pipeline Preparation.ipynb    # Model selection and evaluation
-│
-├── disaster_response.PNG           # Dataset distribution screenshot
-└── disaster_response_webpage.PNG   # Web app screenshot
-```
-
----
-
-## Quickstart
-
-### 1. Clone and install dependencies
-
-```bash
-git clone https://github.com/devcode-X/AIDISASTERMANAGEMENT.git
-cd AIDISASTERMANAGEMENT
-pip install flask pandas scikit-learn sqlalchemy nltk plotly
-```
-
-### 2. Run the ETL pipeline
-
-Cleans the raw CSV data, merges messages with categories, and writes to SQLite:
-
-```bash
-python data/process_data.py \
-    data/disaster_messages.csv \
-    data/disaster_categories.csv \
-    data/DisasterResponse.db
-```
-
-### 3. Train the ML model
-
-Builds a TF-IDF + MultiOutputClassifier pipeline and serialises it to disk:
-
-```bash
-python models/train_classifier.py \
-    data/DisasterResponse.db \
-    models/classifier.pkl
-```
-
-### 4. Launch the web app
-
-```bash
+```sh
+python -m pip install -r requirements.txt pytest
+python -m pytest app/test_local.py -q
 python app/run.py
 ```
 
-Open `http://localhost:3001` in your browser. Type any disaster-related message and the system will classify it across all 36 response categories.
+Open [127.0.0.1:3001](http://127.0.0.1:3001). The app fits TF-IDF and one linear classifier per topic at startup using the bundled SQLite database. No network downloads or legacy pickle loading are required. The original training scripts and notebooks are historical material with separate dependencies.
 
----
+## Reproduce the evaluation
 
-## How It Works
+Run `python app/local_model.py`. It excludes invalid related labels, duplicate messages and constant categories before a seeded 80/20 split. The vectorizer is fitted on training text only. The evaluation uses 20,792 training messages, 5,198 test messages and 35 topics. The interactive app subsequently trains on the full corpus.
 
-### ETL Pipeline (`data/process_data.py`)
+| Micro F1 | Macro F1 |
+| --- | --- |
+| 0.673 | 0.324 |
 
-| Step | Details |
-|---|---|
-| **Load** | Read `disaster_messages.csv` and `disaster_categories.csv` |
-| **Merge** | Join on `id` column |
-| **Clean** | Split category strings, convert to binary columns, drop duplicates |
-| **Store** | Write cleaned DataFrame to SQLite `DisasterResponse.db` |
+See [per-topic support and F1](evaluation.csv). Rare topics are especially difficult. A random split of historical messages cannot establish performance in a new disaster.
 
-### ML Pipeline (`models/train_classifier.py`)
+## Provenance
 
-| Step | Details |
-|---|---|
-| **Tokenise** | NLTK word tokeniser + stop-word removal + lemmatisation |
-| **Vectorise** | TF-IDF with unigrams and bigrams |
-| **Classify** | `MultiOutputClassifier` wrapping `RandomForestClassifier` (36 labels) |
-| **Evaluate** | Per-category F1, precision, recall via `classification_report` |
-| **Serialise** | Save fitted pipeline to `classifier.pkl` via `joblib` |
-
-### Web App (`app/run.py`)
-
-- Built with **Flask** + **Jinja2** templates
-- Input form sends POST → model predicts → results highlighted on `go.html`
-- Landing page shows **Plotly** charts: message genre distribution and category frequency
-
----
-
-## Dataset
-
-- **~26,000 real disaster messages** sourced from Figure Eight (Appen)
-- Messages collected from actual disaster events (earthquakes, floods, storms)
-- 36 binary labels: `related`, `request`, `offer`, `aid_related`, `medical_help`, `medical_products`, `search_and_rescue`, `security`, `military`, `water`, `food`, `shelter`, `clothing`, `money`, `missing_people`, `refugees`, `death`, `other_aid`, and more
-
----
-
-## Model Performance
-
-The trained classifier achieves solid F1 scores across most categories. High-frequency categories (`related`, `aid_related`) reach F1 > 0.80; rare categories (`offer`, `tools`) have lower recall due to class imbalance — a known challenge in multi-label disaster response NLP.
-
-To view full per-category metrics after training:
-
-```bash
-python models/train_classifier.py data/DisasterResponse.db models/classifier.pkl
-```
-
-Metrics print to stdout at the end of training.
-
----
-
-## Troubleshooting
-
-| Issue | Fix |
-|---|---|
-| `ModuleNotFoundError: nltk` | Run `pip install nltk` then `python -c "import nltk; nltk.download('punkt'); nltk.download('wordnet')"` |
-| `classifier.pkl not found` | Run step 3 (train) before step 4 (web app) |
-| Port 3001 already in use | Edit `app/run.py` → change `port=3001` to any free port |
-| Slow training | Reduce `n_estimators` in `train_classifier.py` for a quick smoke test |
-
----
-
-## Tech Stack
-
-| Component | Library |
-|---|---|
-| ETL & Data | `pandas`, `sqlalchemy`, `sqlite3` |
-| NLP | `nltk` (tokenise, lemmatise, stopwords) |
-| ML | `scikit-learn` (TF-IDF, MultiOutputClassifier, RandomForest) |
-| Web | `flask`, `jinja2` |
-| Visualisation | `plotly` |
-
----
-
-## Authors
-
-**Devansh Awasthi** — NLP pipeline design, model training, Flask integration  
-**Yash Sharma** — ETL pipeline, data cleaning, category engineering  
-**Ananya Singh** — Web interface, Plotly visualisations, deployment
-
----
-
-## License
-
-MIT License — free to use, modify, and distribute with attribution.
+The original interface linked to [Udacity](https://www.udacity.com/) and [abg3's Disaster Response ML Project](https://github.com/abg3/Disaster-Response-ML-Project). Data credit goes to Figure Eight. The prior README credited Devansh Awasthi for NLP, Yash Sharma for ETL and Ananya Singh for the web interface. It identified the code license as MIT. Confirm upstream terms and dataset permissions before redistribution.

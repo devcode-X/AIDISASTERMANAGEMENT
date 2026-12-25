@@ -1,76 +1,17 @@
 <!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Disasters</title>
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap-theme.min.css" integrity="sha384-rHyoN1iRsVXV4nD0JutlnGaslCJuC7uwjduW9SVrLvRYooPp2bWYgmgJQIXwl/Sp" crossorigin="anonymous">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-</head>
-
-<body>
-
-<nav class="navbar navbar-inverse navbar-fixed-top">
-    <div class="container">
-        <div class="navbar-header">
-            <a class="navbar-brand" href="/">Disaster Response Project</a>
-        </div>
-        <div id="navbar" class="collapse navbar-collapse">
-            <ul class="nav navbar-nav">
-                <li><a href="https://www.udacity.com/">Made with Udacity</a></li>
-                <li><a href="https://github.com/abg3/Disaster-Response-ML-Project">Contact</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
-
-
-<div class="jumbotron">
-    <div class="container">
-        <h1 class="text-center">Disaster Response Project</h1>
-        <p class="text-center">Analyzing message data for disaster response</p>
-        <hr />
-      
-        <div class="row">
-            <div class="col-lg-12 form-group-lg">
-                <form action="/go" method="get">
-                    <input type="text" class="form-control form-control-lg" name="query" placeholder="Enter a message to classify">
-                    <div class="col-lg-offset-5">
-                        <button type="submit" class="btn btn-lg btn-success">Classify Message</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {% block message %}
-        {% endblock %}
-    </div>
-</div>
-
-<div class="container">
-    {% block content %}
-        <div class="page-header">
-            <h1 class="text-center">Overview of Training Dataset</h1>
-        </div>
-    {% endblock %}
-
-    {% for id in ids %}
-        <div id="{{id}}"></div>
-    {% endfor %}
-</div>
-
-<script type="text/javascript">
-    const graphs = {{graphJSON | safe}};
-    const ids = {{ids | safe}};
-    for(let i in graphs) {
-        Plotly.plot(ids[i], graphs[i].data, graphs[i].layout);
-    }
-</script>
-
-</body>
-</html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch / Message classifier</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:940px;padding:5vw 6vw;color:#182d31;background:#f6f4ec;font:17px/1.55 system-ui}header,footer{border-top:2px solid;padding:16px 0;font:600 13px/1.6 monospace;letter-spacing:.05em}header{display:flex;justify-content:space-between;gap:16px}strong{color:#a63310}h1{font:normal clamp(40px,7vw,76px)/1.03 Georgia;letter-spacing:-.04em;margin:46px 0 16px}textarea,button{border:1px solid #182d31;padding:16px;font:inherit}textarea{display:block;width:100%;resize:vertical;margin:10px 0;background:#fffef9}button{background:#133f41;color:white;cursor:pointer}form{margin:36px 0}li{display:inline-block;margin:0 8px 8px 0;padding:6px 14px;background:#c9e4d8}ul{padding:0}footer{margin-top:56px;border-width:1px}a{color:inherit}
+</style>
+<header><span>DISPATCH / NLP LAB</span><strong>OFFLINE DEMO</strong></header>
+<main><h1>Classify a message</h1>
+<p>Explore how a model trained on {{ "{:,}".format(count) }} historical messages assigns topic labels. Predictions can be wrong. This tool cannot contact emergency services.</p>
+<form method="post" action="/"><label for="query">Message in English</label>
+<textarea id="query" name="query" rows="4" maxlength="1200" required placeholder="The flood destroyed our homes. We need clean water.">{{query}}</textarea>
+<button>Find topics →</button></form>
+{% if error %}<strong role="alert">Enter 1 to 1,200 characters.</strong>
+{% elif submitted %}<section aria-live="polite"><h2>Suggested topics</h2>
+{% if tags %}<ul>{% for tag in tags %}<li>{{tag}}</li>{% endfor %}</ul>{% else %}No topics matched. Review the message manually.{% endif %}</section>{% endif %}
+<details><summary>Training corpus by topic</summary>{% for name, total in counts %}<p>{{name.replace('_',' ')}} <meter value="{{total}}" min="0" max="{{count}}"></meter> {{total}}</p>{% endfor %}</details></main>
+<footer>FIGURE EIGHT DATA · UDACITY PROJECT · <a href="https://github.com/abg3/Disaster-Response-ML-Project">ORIGINAL PROJECT LINK</a> · <a href="https://github.com/devcode-X/AIDISASTERMANAGEMENT">DEV CODE X</a></footer></html>
