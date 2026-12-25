@@ -1,5 +1,9 @@
 # Disaster message classification
 
+**Maintained by Devansh Awasthi** · [Classify a message in your browser](https://devcode-x.github.io/AIDISASTERMANAGEMENT/)
+
+Run `python app/export_web.py` to regenerate the web classifier after retraining. GitHub Pages publishes `master/docs`.
+
 An offline educational Flask app for exploring topic labels in historical Figure Eight messages. The model cannot contact emergency services. Do not use it to route real incidents.
 
 ## Run
@@ -27,3 +31,4 @@ See [per-topic support and F1](evaluation.csv). Rare topics are especially diffi
 ## Provenance
 
 The original interface linked to [Udacity](https://www.udacity.com/) and [abg3's Disaster Response ML Project](https://github.com/abg3/Disaster-Response-ML-Project). Data credit goes to Figure Eight. The prior README credited Devansh Awasthi for NLP, Yash Sharma for ETL and Ananya Singh for the web interface. It identified the code license as MIT. Confirm upstream terms and dataset permissions before redistribution.
+
