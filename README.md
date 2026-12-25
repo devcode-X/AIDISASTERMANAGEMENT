@@ -2,7 +2,13 @@
 
 **Maintained by Devansh Awasthi** · [Classify a message in your browser](https://devcode-x.github.io/AIDISASTERMANAGEMENT/)
 
-Run `python app/export_web.py` to regenerate the web classifier after retraining. GitHub Pages publishes `master/docs`.
+## Live message lab
+
+Choose a fictional example and compare **On device** with **Render AI**. Both use the same 35 linear classifiers. Render adds the top positive word contributions for each matched label. The bars compare positive decision margins within one message. They do not measure probability, urgency or severity.
+
+Only **Send to Render** submits the message. Use fictional text without personal information. The [shared free service](https://devcodex-ai.onrender.com/health) may take a minute to wake up or return 429 when busy. The API accepts JSON such as `{"text":"We need water after the flood."}` at `POST https://devcodex-ai.onrender.com/api/disaster`. No alerts are sent.
+
+The [gateway](https://github.com/devcode-X/AI-STUDY-ASSISTANT/blob/main/fetch_models.py) pins the backend module and model files by commit and SHA-256. After retraining, regenerate the web classifier with `python app/export_web.py`, update the gateway pins and redeploy. GitHub Pages publishes `master/docs`.
 
 An offline educational Flask app for exploring topic labels in historical Figure Eight messages. The model cannot contact emergency services. Do not use it to route real incidents.
 
